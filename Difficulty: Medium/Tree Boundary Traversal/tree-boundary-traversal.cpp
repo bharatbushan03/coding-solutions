@@ -1,4 +1,4 @@
-/* Node Structure
+/* Structure of a Binary Tree node
 class Node {
   public:
     int data;
@@ -11,47 +11,39 @@ class Node {
 
 class Solution {
   private:
-    bool isLeaf(Node* root) {
-        if (!root->left && !root->right) return true;
-        return false;
+    void leftSide(Node* root, vector<int>& ans) {
+        if (!root) return;
+        if (!root->left && !root->right) return;
+        ans.push_back(root->data);
+        if (root->left) leftSide(root->left, ans);
+        else leftSide(root->right, ans);
     }
-    void addLeftBoundary(Node* root, vector<int>& ans) {
-        Node* curr = root->left;
-        while (curr) {
-            if (!isLeaf(curr)) ans.push_back(curr->data);
-            if (curr->left) curr = curr->left;
-            else curr = curr->right;
-        }
+    
+    void rightSide(Node* root, vector<int>& ans) {
+        if (!root) return;
+        if (!root->left && !root->right) return;
+        if (root->right) rightSide(root->right, ans);
+        else rightSide(root->left, ans);
+        ans.push_back(root->data);
     }
-    void addRightBoundary(Node* root, vector<int>& ans) {
-        Node* curr = root->right;
-        stack<int> st;
-        while (curr) {
-            if (!isLeaf(curr)) st.push(curr->data);
-            if (curr->right) curr = curr->right;
-            else curr = curr->left;
-        }
-        while (!st.empty()) {
-            ans.push_back(st.top());
-            st.pop();
-        }
+    
+    void leafNodes(Node* root, vector<int>& ans) {
+        if (!root) return;
+        leafNodes(root->left, ans);
+        if (!root->left && !root->right) ans.push_back(root->data);
+        leafNodes(root->right, ans);
     }
-    void addLeaves(Node* root, vector<int>& ans) {
-        if (isLeaf(root)) {
-            ans.push_back(root->data);
-            return;
-        }
-        if (root->left) addLeaves(root->left, ans);
-        if (root->right) addLeaves(root->right, ans);
-    }
+    
   public:
     vector<int> boundaryTraversal(Node *root) {
         vector<int> ans;
         if (!root) return ans;
-        if (!isLeaf(root)) ans.push_back(root->data);
-        addLeftBoundary(root, ans);
-        addLeaves(root, ans);
-        addRightBoundary(root, ans);
+        ans.push_back(root->data);
+        if (!root->left && !root->right) return ans;
+        leftSide(root->left, ans);
+        leafNodes(root, ans);
+        rightSide(root->right, ans);
+        
         return ans;
     }
 };
